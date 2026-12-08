@@ -89,6 +89,7 @@
   const dom = {
     themeColorMeta: document.getElementById('theme-color-meta'),
     toast: document.getElementById('toast'),
+    miniWindowBtn: document.getElementById('mini-window-btn'),
     historyBtn: document.getElementById('history-btn'),
     settingsBtn: document.getElementById('settings-btn'),
     themeToggleBtn: document.getElementById('theme-toggle-btn'),
@@ -1094,6 +1095,29 @@
     applyTheme();
     syncSettingsLabels();
   });
+
+  // Mini Window Pop-Out (Bypasses Chrome/Edge Windows 500px PWA min-width limit)
+  const isMiniPopup = new URLSearchParams(window.location.search).get('mini') === '1';
+  if (dom.miniWindowBtn) {
+    if (isMiniPopup) {
+      dom.miniWindowBtn.hidden = true;
+    } else {
+      dom.miniWindowBtn.addEventListener('click', () => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mini', '1');
+        const popup = window.open(
+          url.toString(),
+          'millipede_mini',
+          'popup=yes,width=270,height=360,resizable=yes,scrollbars=yes'
+        );
+        if (!popup) {
+          showToast('Allow popups to open Mini Window');
+        } else {
+          try { popup.focus(); } catch (_) {}
+        }
+      });
+    }
+  }
 
   dom.historyBtn.addEventListener('click', () => {
     closeDropdown();
