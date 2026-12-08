@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Millipede</title>
+  <meta name="description" content="Simple, fast, offline unit converter for length, weight, temperature, volume, area, pressure, and torque.">
+  <meta name="theme-color" id="theme-color-meta" content="#FAFAFA">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Millipede">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('millipede_web_theme') || 'system';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = pref === 'dark' || (pref === 'system' && prefersDark);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        var meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', dark ? '#111214' : '#FAFAFA');
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="icons/icon-192.png" alt="" width="26" height="26">
+        <span class="brand-name">Millipede</span>
+      </div>
+
+      <div class="header-actions">
+        <button id="history-btn" class="icon-btn" type="button" title="Recent Conversions" aria-label="Recent Conversions">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l3.2 2"/>
+          </svg>
+        </button>
+        <button id="settings-btn" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" type="button" title="Toggle Theme" aria-label="Toggle Light/Dark Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category Bar -->
+    <div class="toolbar">
+      <button id="category-trigger" class="dropdown-trigger category-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span id="category-label">Length</span>
+        <svg class="dropdown-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4 6 8 10 12 6"/>
+        </svg>
+      </button>
+
+      <div class="toolbar-right">
+        <button id="smart-paste-btn" class="text-btn" type="button" title="Smart Paste from clipboard (⌘/Ctrl+V)">Paste</button>
+        <button id="add-unit-btn" class="text-btn" type="button" title="Add another unit">+ Unit</button>
+      </div>
+    </div>
+
+    <!-- Unit Inputs List -->
+    <main id="unit-list" class="unit-list" aria-live="polite"></main>
+
+    <!-- Minimal Helper Key Bar (No 0-9 keypad) -->
+    <section id="helper-keys" class="helper-keys" aria-label="Quick Input Keys"></section>
+  </div>
+
+  <!-- Shared Theme-Aware Rounded Dropdown Menu -->
+  <div id="dropdown-backdrop" class="dropdown-backdrop" hidden></div>
+  <div id="dropdown-menu" class="dropdown-menu" role="listbox" hidden></div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal-backdrop" data-close="history"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="history-title">Recent Conversions</h2>
+        <div class="modal-header-actions">
+          <button id="history-clear-btn" class="text-btn danger" type="button">Clear</button>
+          <button class="text-btn primary" type="button" data-close="history">Close</button>
+        </div>
+      </div>
+      <div id="history-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop" data-close="settings"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button class="text-btn primary" type="button" data-close="settings">Done</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-row">
+          <span class="setting-label">Theme</span>
+          <button id="setting-theme-btn" class="dropdown-trigger setting-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="setting-trigger-text">System</span>
+            <svg class="dropdown-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 6 8 10 12 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Decimal Places</span>
+          <button id="setting-decimals-btn" class="dropdown-trigger setting-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="setting-trigger-text">6</span>
+            <svg class="dropdown-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 6 8 10 12 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Fraction Cap</span>
+          <button id="setting-fraction-cap-btn" class="dropdown-trigger setting-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="setting-trigger-text">1/64"</span>
+            <svg class="dropdown-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 6 8 10 12 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Volume Standard</span>
+          <button id="setting-volume-std-btn" class="dropdown-trigger setting-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="setting-trigger-text">US (236.6 mL/cup)</span>
+            <svg class="dropdown-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 6 8 10 12 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Copy Format</span>
+          <button id="setting-copy-format-btn" class="dropdown-trigger setting-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <span class="setting-trigger-text">Numbers Only</span>
+            <svg class="dropdown-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 6 8 10 12 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/models.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
