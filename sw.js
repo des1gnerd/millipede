@@ -1,4 +1,4 @@
-const CACHE_NAME = 'millipede-pwa-v4';
+const CACHE_NAME = 'millipede-pwa-v6';
 const ASSETS = [
   './',
   './index.html',

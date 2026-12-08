@@ -177,14 +177,14 @@
 
     const menu = dom.dropdownMenu;
     menu.innerHTML = htmlParts.join('');
-    menu.style.minWidth = `${minWidth}px`;
+    menu.style.minWidth = `${Math.min(minWidth, Math.max(100, window.innerWidth - 16))}px`;
     menu.hidden = false;
     dom.dropdownBackdrop.hidden = false;
 
     // Position relative to trigger & clamp within viewport
     const anchor = triggerEl.getBoundingClientRect();
     const menuRect = menu.getBoundingClientRect();
-    const pad = 12;
+    const pad = window.innerWidth <= 260 ? 6 : 12;
 
     let left = align === 'right' ? anchor.right - menuRect.width : anchor.left;
     left = Math.max(pad, Math.min(left, window.innerWidth - menuRect.width - pad));
@@ -903,37 +903,46 @@
     const catId = state.activeCategory;
     const s = getActiveState();
     const u = UNITS[s.activeUnit];
-    const buttons = [];
+    const actionBtns = [];
 
-    buttons.push(`<button type="button" class="helper-key clear-key" data-hkey="clear" ${s.rawText ? '' : 'disabled'} title="Clear (Esc)">C</button>`);
+    actionBtns.push(`<button type="button" class="helper-key clear-key" data-hkey="clear" ${s.rawText ? '' : 'disabled'} title="Clear (Esc)">C</button>`);
 
     if (catId === 'temperature') {
-      buttons.push(`<button type="button" class="helper-key" data-hkey="sign" ${u.signed ? '' : 'disabled'} title="Toggle positive/negative">±</button>`);
+      actionBtns.push(`<button type="button" class="helper-key" data-hkey="sign" ${u.signed ? '' : 'disabled'} title="Toggle positive/negative">±</button>`);
     }
 
     if (s.activeUnit === 'ftIn' && !s.rawText.includes("'")) {
-      buttons.push(`<button type="button" class="helper-key" data-hkey="ftin" title="Insert feet & inches">ft' in"</button>`);
+      actionBtns.push(`<button type="button" class="helper-key" data-hkey="ftin" title="Insert feet & inches">ft' in"</button>`);
     }
 
     if (s.activeUnit === 'lbOz') {
       const disabled = /\blb\b/i.test(s.rawText) ? 'disabled' : '';
-      buttons.push(`<button type="button" class="helper-key" data-hkey="lboz" ${disabled} title="Insert pounds & ounces">lb oz</button>`);
+      actionBtns.push(`<button type="button" class="helper-key" data-hkey="lboz" ${disabled} title="Insert pounds & ounces">lb oz</button>`);
     }
 
     const showFractions = u.frac || (s.activeUnit === 'ftIn' && s.rawText.includes("'"));
+    let fractionsHTML = '';
+
     if (showFractions) {
       const denoms = CATEGORIES[catId].denominators(state.maxDenominator);
       const fracDisabled = s.rawText.includes('.') ? 'disabled' : '';
       const sepDisabled = (s.rawText.trim() === '' || s.rawText.includes('.') || s.rawText.includes('/')) ? 'disabled' : '';
+      const twoRowCols = Math.max(2, Math.ceil(denoms.length / 2));
 
-      buttons.push(`<button type="button" class="helper-key" data-hkey="sep" ${sepDisabled} title="Insert fraction">x/x</button>`);
-      buttons.push('<span class="helper-divider" aria-hidden="true"></span>');
-      denoms.forEach((d) => {
-        buttons.push(`<button type="button" class="helper-key frac-key" data-hkey="denom" data-denom="${d}" ${fracDisabled}>/${d}</button>`);
-      });
+      actionBtns.push(`<button type="button" class="helper-key" data-hkey="sep" ${sepDisabled} title="Insert fraction">x/x</button>`);
+
+      const fracBtns = denoms.map(
+        (d) => `<button type="button" class="helper-key frac-key" data-hkey="denom" data-denom="${d}" ${fracDisabled}>/${d}</button>`
+      );
+
+      fractionsHTML = `
+        <span class="helper-divider" aria-hidden="true"></span>
+        <div class="helper-fractions" style="--frac-cols: ${denoms.length}; --frac-half: ${twoRowCols};">${fracBtns.join('')}</div>
+      `;
     }
 
-    dom.helperKeys.innerHTML = buttons.join('');
+    dom.helperKeys.classList.toggle('has-fractions', showFractions);
+    dom.helperKeys.innerHTML = `<div class="helper-actions">${actionBtns.join('')}</div>${fractionsHTML}`;
 
     dom.helperKeys.querySelectorAll('.helper-key').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => e.preventDefault());
